@@ -25,11 +25,22 @@ export class CSVReporter {
      * Generate a timestamped filename
      */
     private generateFilename(customName?: string): string {
-        const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
+        const timestamp = this.getFormattedTimestamp().replace(/[:.]/g, '-').slice(0, -5);
         if (customName) {
-            return `benchmark_${customName}_${timestamp}.csv`;
+            return `benchmark_${timestamp}_${customName}.csv`;
         }
         return `benchmark_${timestamp}.csv`;
+    }
+
+    /**
+     * Get formatted timestamp in GMT-3 (America/Belem)
+     */
+    private getFormattedTimestamp(): string {
+        const date = new Date();
+        // Convert to GMT-3 (America/Belem)
+        const offset = -3 * 60; // GMT-3 in minutes
+        const localDate = new Date(date.getTime() + offset * 60 * 1000);
+        return localDate.toISOString();
     }
 
     /**
@@ -62,30 +73,20 @@ export class CSVReporter {
     private generateCSVContent(results: BenchmarkResult[]): string {
         const headers = [
             'Model',
-            'Load Time (s)',
-            'Warmup Time (s)',
-            'Warmup Input Tokens',
-            'Warmup Output Tokens',
             'Average Prompt Time (s)',
             'Total Input Tokens',
             'Total Output Tokens',
             'Average Tokens/Second',
-            'Total Time (s)',
-            'Timestamp'
+            'Total Time (s)'
         ];
 
         const rows = results.map(result => [
             this.escapeCSVField(result.model),
-            this.msToSeconds(result.loadTime),
-            this.msToSeconds(result.warmupTime),
-            result.warmupInputTokens?.toString() || '',
-            result.warmupOutputTokens?.toString() || '',
             this.msToSeconds(result.averagePromptTime),
             result.totalInputTokens?.toString() || '',
             result.totalOutputTokens?.toString() || '',
             this.formatNumber(result.averageTokensPerSecond),
-            this.msToSeconds(result.totalTime),
-            result.timestamp
+            this.msToSeconds(result.totalTime)
         ]);
 
         const csvContent = [
@@ -119,7 +120,7 @@ export class CSVReporter {
      * Generate Markdown content from benchmark results
      */
     private generateMarkdownContent(results: BenchmarkResult[]): string {
-        const timestamp = new Date().toISOString();
+        const timestamp = this.getFormattedTimestamp();
         const successCount = results.filter(r => r.status === 'success').length;
         const failedCount = results.filter(r => r.status === 'failed').length;
 
@@ -177,9 +178,9 @@ export class CSVReporter {
      */
     async saveMarkdownReport(results: BenchmarkResult[], customName?: string): Promise<string> {
         try {
-            const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
+            const timestamp = this.getFormattedTimestamp().replace(/[:.]/g, '-').slice(0, -5);
             const filename = customName
-                ? `benchmark_${customName}_${timestamp}.md`
+                ? `benchmark_${timestamp}_${customName}.md`
                 : `benchmark_${timestamp}.md`;
             const filepath = path.join(this.outputDir, filename);
             const markdownContent = this.generateMarkdownContent(results);

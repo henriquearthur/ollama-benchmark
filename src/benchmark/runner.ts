@@ -11,6 +11,17 @@ export class BenchmarkRunner {
     }
 
     /**
+     * Get formatted timestamp in GMT-3 (America/Belem)
+     */
+    private getGMT3Timestamp(): string {
+        const date = new Date();
+        // Convert to GMT-3 (America/Belem)
+        const offset = -3 * 60; // GMT-3 in minutes
+        const localDate = new Date(date.getTime() + offset * 60 * 1000);
+        return localDate.toISOString();
+    }
+
+    /**
      * Run benchmark for a single model
      */
     async benchmarkModel(config: BenchmarkConfig): Promise<BenchmarkResult> {
@@ -24,7 +35,7 @@ export class BenchmarkRunner {
         const result: BenchmarkResult = {
             model,
             status: 'success',
-            timestamp: new Date().toISOString()
+            timestamp: this.getGMT3Timestamp()
         };
 
         try {
