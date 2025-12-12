@@ -48,11 +48,16 @@ export class BenchmarkRunner {
             }
 
             result.warmupTime = warmupResult.duration;
-            logger.info(`✓ Warm-up completed in ${warmupResult.duration}ms`);
+            result.warmupInputTokens = warmupResult.inputTokens;
+            result.warmupOutputTokens = warmupResult.outputTokens;
+            logger.info(`✓ Warm-up completed in ${warmupResult.duration}ms (${warmupResult.inputTokens} input, ${warmupResult.outputTokens} output tokens)`);
 
             // Step 3: Run 5 benchmark prompts
             logger.info(`Step 3/3: Running benchmark prompts...`);
             const promptTimes: number[] = [];
+            const tokensPerSecondList: number[] = [];
+            let totalInputTokens = 0;
+            let totalOutputTokens = 0;
 
             for (let i = 0; i < PROMPTS.benchmarks.length; i++) {
                 const promptNumber = i + 1;
@@ -67,23 +72,58 @@ export class BenchmarkRunner {
 
                 promptTimes.push(promptResult.duration);
 
-                // Store individual prompt times
-                switch (i) {
-                    case 0: result.prompt1Time = promptResult.duration; break;
-                    case 1: result.prompt2Time = promptResult.duration; break;
-                    case 2: result.prompt3Time = promptResult.duration; break;
-                    case 3: result.prompt4Time = promptResult.duration; break;
-                    case 4: result.prompt5Time = promptResult.duration; break;
+                // Accumulate token counts
+                totalInputTokens += promptResult.inputTokens || 0;
+                totalOutputTokens += promptResult.outputTokens || 0;
+
+                if (promptResult.tokensPerSecond) {
+                    tokensPerSecondList.push(promptResult.tokensPerSecond);
                 }
 
-                logger.info(`  ✓ Prompt ${promptNumber} completed in ${promptResult.duration}ms`);
+                // Store individual prompt times and tokens
+                switch (i) {
+                    case 0:
+                        result.prompt1Time = promptResult.duration;
+                        result.prompt1InputTokens = promptResult.inputTokens;
+                        result.prompt1OutputTokens = promptResult.outputTokens;
+                        break;
+                    case 1:
+                        result.prompt2Time = promptResult.duration;
+                        result.prompt2InputTokens = promptResult.inputTokens;
+                        result.prompt2OutputTokens = promptResult.outputTokens;
+                        break;
+                    case 2:
+                        result.prompt3Time = promptResult.duration;
+                        result.prompt3InputTokens = promptResult.inputTokens;
+                        result.prompt3OutputTokens = promptResult.outputTokens;
+                        break;
+                    case 3:
+                        result.prompt4Time = promptResult.duration;
+                        result.prompt4InputTokens = promptResult.inputTokens;
+                        result.prompt4OutputTokens = promptResult.outputTokens;
+                        break;
+                    case 4:
+                        result.prompt5Time = promptResult.duration;
+                        result.prompt5InputTokens = promptResult.inputTokens;
+                        result.prompt5OutputTokens = promptResult.outputTokens;
+                        break;
+                }
+
+                logger.info(`  ✓ Prompt ${promptNumber} completed in ${promptResult.duration}ms (${promptResult.inputTokens} input, ${promptResult.outputTokens} output tokens, ${promptResult.tokensPerSecond?.toFixed(2)} tokens/s)`);
             }
 
-            // Calculate average
+            // Calculate averages
             result.averagePromptTime = promptTimes.reduce((a, b) => a + b, 0) / promptTimes.length;
+            result.totalInputTokens = totalInputTokens;
+            result.totalOutputTokens = totalOutputTokens;
+            result.averageTokensPerSecond = tokensPerSecondList.length > 0
+                ? tokensPerSecondList.reduce((a, b) => a + b, 0) / tokensPerSecondList.length
+                : 0;
             result.totalTime = Date.now() - startTime;
 
             logger.info(`✓ All prompts completed. Average time: ${result.averagePromptTime.toFixed(2)}ms`);
+            logger.info(`✓ Total tokens: ${totalInputTokens} input, ${totalOutputTokens} output`);
+            logger.info(`✓ Average tokens/second: ${result.averageTokensPerSecond.toFixed(2)}`);
             logger.info(`✓ Total benchmark time: ${result.totalTime}ms`);
             logger.info(`✓ Benchmark completed successfully for ${model}`);
 

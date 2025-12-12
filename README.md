@@ -1,287 +1,161 @@
-# Ollama Model Benchmark System
+# AI Model Benchmark System
 
-Sistema completo de benchmark para modelos do Ollama via API, desenvolvido em Node.js + TypeScript.
+Automated benchmarking system for LLM models via API. Built with Node.js + TypeScript.
 
-## 📋 Funcionalidades
+## 🎯 Purpose
 
-- ✅ **Carregamento de modelo** com medição de tempo
-- ✅ **Aquecimento (warm-up)** com prompt simples
-- ✅ **5 prompts de benchmark** com tempos individuais
-- ✅ **Cálculo automático** de médias
-- ✅ **Relatórios CSV** detalhados e timestamped
-- ✅ **Logs completos** em console e arquivo
-- ✅ **Tratamento de erros** robusto (continua benchmarks mesmo com falhas)
-- ✅ **Fácil configuração** de modelos e prompts
+Measure and compare performance metrics of multiple LLM models with consistent test scenarios. The system executes warm-up and benchmark prompts, then generates comprehensive CSV reports with timing and token usage statistics.
 
-## 🚀 Instalação
+## ✨ Features
 
-### Pré-requisitos
+- ✅ **Performance metrics** - Response times, token counts, and throughput (tokens/second)
+- ✅ **Automated execution** - Sequential testing across multiple models
+- ✅ **CSV export** - Timestamped reports with all metrics in seconds
+- ✅ **Resilient** - Continues testing even if individual models fail
+- ✅ **Configurable** - Easy model and prompt configuration
+- ✅ **Comprehensive logging** - Console and file-based logging
 
-- Node.js (v18 ou superior)
-- Ollama instalado e rodando ([https://ollama.ai](https://ollama.ai))
-- Pelo menos um modelo Ollama baixado
+## 🚀 Quick Start
 
-### Setup
+### Prerequisites
 
-1. **Clone/navegue para o diretório do projeto**
+- Node.js v18+
+- API endpoint configured (supports Ollama API format)
 
-2. **Instale as dependências**
-   ```bash
-   npm install
-   ```
+### Installation
 
-3. **Configure o ambiente**
+```bash
+npm install
+```
+
+### Configuration
+
+1. **Environment setup**
    ```bash
    cp .env.example .env
    ```
    
-   Edite o arquivo `.env` se necessário:
+   Edit `.env`:
    ```env
    OLLAMA_URL=http://localhost:11434
    LOG_LEVEL=info
    ```
 
-4. **Configure os modelos** em `src/config/models.config.ts`
+2. **Configure models** in `src/config/models.config.ts`
    ```typescript
    export const MODELS: BenchmarkConfig[] = [
      { model: 'llama2' },
      { model: 'mistral' },
-     { model: 'codellama' },
    ];
    ```
 
-5. **Configure os prompts** (opcional) em `src/config/prompts.config.ts`
+3. **Configure prompts** (optional) in `src/config/prompts.config.ts`
 
-## 🎯 Uso
+### Usage
 
-### Executar benchmark
-
-**Modo desenvolvimento (sem build):**
 ```bash
+# Development mode
 npm run benchmark:dev
-```
 
-**Com nome personalizado:**
-```bash
-npm run benchmark:dev meu-teste
-# Gera: output/benchmark_meu-teste_2025-12-12T10-30-00.csv
-```
+# With custom report name
+npm run benchmark:dev my-test
 
-**Modo produção (com build):**
-```bash
+# Production mode
 npm run benchmark
 ```
 
-**Produção com nome personalizado:**
-```bash
-npm run benchmark meu-teste
-```
+## 📊 Output
 
-### Outros comandos
+### CSV Report
 
-```bash
-npm run build        # Compilar TypeScript
-npm run dev          # Rodar sem build
-npm run clean        # Limpar diretório dist
-```
+Generated reports include:
+- **Model identification** and execution status
+- **Timing metrics** (seconds) - Load time, warm-up, and individual prompt execution times
+- **Token metrics** - Input/output token counts for each prompt
+- **Performance metrics** - Average tokens per second
+- **Timestamp** - ISO 8601 format
 
-## 📊 Fluxo do Benchmark
-
-Para cada modelo configurado:
-
-1. **Carregar o modelo** via API do Ollama
-   - Tempo de carregamento é registrado
-   
-2. **Executar warm-up** com prompt simples
-   - Tempo de aquecimento é registrado
-
-3. **Executar 5 prompts de benchmark**
-   - Cada prompt tem seu tempo registrado individualmente
-   - Média é calculada automaticamente
-
-4. **Gerar relatório CSV** com todos os dados
-
-## 📂 Estrutura do Projeto
-
-```
-ai-benchmark/
-├── src/
-│   ├── benchmark/
-│   │   └── runner.ts              # Engine principal do benchmark
-│   ├── config/
-│   │   ├── models.config.ts       # Configuração de modelos
-│   │   └── prompts.config.ts      # Configuração de prompts
-│   ├── reporters/
-│   │   └── csv-reporter.ts        # Gerador de relatórios CSV
-│   ├── services/
-│   │   ├── logger.service.ts      # Serviço de logging
-│   │   └── ollama.service.ts      # Cliente da API Ollama
-│   ├── types/
-│   │   └── index.ts               # Definições TypeScript
-│   └── index.ts                   # Ponto de entrada
-├── output/                        # Relatórios CSV gerados
-├── logs/                          # Arquivos de log
-├── .env                           # Configurações de ambiente
-├── .env.example                   # Exemplo de configurações
-├── package.json
-├── tsconfig.json
-└── README.md
-```
-
-## 📄 Formato do Relatório CSV
-
-O relatório CSV inclui as seguintes colunas:
-
-| Coluna | Descrição |
-|--------|-----------|
-| `Model` | Nome do modelo testado |
-| `Status` | `success` ou `failed` |
-| `Error Message` | Mensagem de erro (se falhou) |
-| `Load Time (ms)` | Tempo de carregamento do modelo |
-| `Warmup Time (ms)` | Tempo do aquecimento |
-| `Prompt 1-5 Time (ms)` | Tempos individuais de cada prompt |
-| `Average Prompt Time (ms)` | Média dos 5 prompts |
-| `Total Time (ms)` | Tempo total do benchmark |
-| `Timestamp` | Data/hora da execução (ISO 8601) |
-
-### Exemplo de arquivos gerados:
+Example output files:
 ```
 output/benchmark_2025-12-12T10-30-00.csv
-output/benchmark_teste-noturno_2025-12-12T22-15-30.csv
+output/benchmark_my-test_2025-12-12T22-15-30.csv
 ```
 
-## 🔧 Configuração
+### Key Metrics
 
-### Adicionar novos modelos
+| Metric | Description |
+|--------|-------------|
+| Load Time | Model initialization duration |
+| Warm-up Time | First execution time (model warming) |
+| Prompt Times | Individual execution times for 5 benchmark prompts |
+| Average Prompt Time | Mean execution time across prompts |
+| Input/Output Tokens | Token counts per prompt |
+| Tokens/Second | Throughput metric (generation speed) |
+| Total Time | End-to-end benchmark duration |
 
-Edite `src/config/models.config.ts`:
+## 🔧 Configuration
 
+### Adding Models
+
+Edit `src/config/models.config.ts`:
 ```typescript
 export const MODELS: BenchmarkConfig[] = [
-  { model: 'llama2' },
-  { model: 'mistral' },
-  { model: 'codellama' },
-  { model: 'seu-novo-modelo' },  // Adicione aqui
+  { model: 'model-1' },
+  { model: 'model-2' },
+  { model: 'model-3' },
 ];
 ```
 
-### Personalizar prompts
+### Customizing Prompts
 
-Edite `src/config/prompts.config.ts`:
-
+Edit `src/config/prompts.config.ts`:
 ```typescript
 export const PROMPTS: PromptConfig = {
-  warmup: 'Seu prompt de aquecimento',
-  
+  warmup: 'Your warm-up prompt',
   benchmarks: [
-    'Prompt 1',
-    'Prompt 2',
-    'Prompt 3',
-    'Prompt 4',
-    'Prompt 5',
+    'Benchmark prompt 1',
+    'Benchmark prompt 2',
+    'Benchmark prompt 3',
+    'Benchmark prompt 4',
+    'Benchmark prompt 5',
   ]
 };
 ```
 
-### Configurar endpoint do Ollama
+### Logging
 
-Edite `.env`:
-
+Configure in `.env`:
 ```env
-OLLAMA_URL=http://seu-servidor:11434
+LOG_LEVEL=info  # Options: error, warn, info, debug
 ```
 
-## 📝 Logs
+Logs are saved to:
+- `logs/benchmark.log` - All logs
+- `logs/error.log` - Errors only
 
-Os logs são salvos em dois arquivos:
+## 📂 Project Structure
 
-- `logs/benchmark.log` - Todos os logs
-- `logs/error.log` - Apenas erros
-
-Logs também são exibidos no console com cores para melhor visualização.
-
-### Níveis de log
-
-Configure em `.env`:
-
-```env
-LOG_LEVEL=info    # Opções: error, warn, info, debug
+```
+ai-benchmark/
+├── src/
+│   ├── benchmark/       # Benchmark orchestration
+│   ├── config/          # Model and prompt configuration
+│   ├── reporters/       # CSV report generation
+│   ├── services/        # API client and logging
+│   ├── types/           # TypeScript definitions
+│   └── index.ts         # Entry point
+├── output/              # Generated CSV reports
+├── logs/                # Log files
+└── .env                 # Environment configuration
 ```
 
-## ⚠️ Tratamento de Erros
+## ⚙️ Technical Stack
 
-O sistema é resiliente a falhas:
+- **Runtime**: Node.js + TypeScript
+- **HTTP Client**: Axios (with SSL validation bypass for self-signed certs)
+- **Logging**: Winston (console + file)
+- **Output**: CSV format with comprehensive metrics
 
-- ✅ Se um modelo falhar, o benchmark **continua** com os próximos
-- ✅ Falhas são marcadas no CSV com `status=failed`
-- ✅ Mensagens de erro detalhadas são registradas
-- ✅ O benchmark só para em caso de erro fatal (Ollama indisponível)
-
-## 🛠️ Troubleshooting
-
-### "Ollama service is not available"
-
-Certifique-se de que o Ollama está rodando:
-```bash
-ollama serve
-```
-
-### "Failed to load model"
-
-Verifique se o modelo está disponível:
-```bash
-ollama list
-```
-
-Baixe o modelo se necessário:
-```bash
-ollama pull llama2
-```
-
-### Timeout errors
-
-Para modelos grandes, você pode precisar aumentar o timeout em `src/services/ollama.service.ts`:
-
-```typescript
-timeout: 300000, // 5 minutos (300000ms)
-```
-
-## 📈 Exemplo de Uso
-
-```bash
-$ npm run benchmark:dev
-
-[2025-12-12 10:30:00] INFO: ╔════════════════════════════════════════════════════════════════════════════╗
-[2025-12-12 10:30:00] INFO: ║                    OLLAMA MODEL BENCHMARK SYSTEM                           ║
-[2025-12-12 10:30:00] INFO: ╚════════════════════════════════════════════════════════════════════════════╝
-[2025-12-12 10:30:00] INFO: Ollama service initialized with URL: http://localhost:11434
-[2025-12-12 10:30:00] INFO: Models to benchmark: llama2, mistral, codellama
-[2025-12-12 10:30:00] INFO: Starting benchmark suite for 3 model(s)
-[2025-12-12 10:30:00] INFO: Ollama service is healthy
-[2025-12-12 10:30:00] INFO: ================================================================================
-[2025-12-12 10:30:00] INFO: Starting benchmark for model: llama2
-[2025-12-12 10:30:00] INFO: ================================================================================
-[2025-12-12 10:30:00] INFO: Step 1/3: Loading model llama2...
-[2025-12-12 10:30:15] INFO: ✓ Model loaded in 15234ms
-[2025-12-12 10:30:15] INFO: Step 2/3: Running warm-up...
-[2025-12-12 10:30:18] INFO: ✓ Warm-up completed in 2845ms
-[2025-12-12 10:30:18] INFO: Step 3/3: Running benchmark prompts...
-[2025-12-12 10:30:18] INFO:   → Executing prompt 1/5...
-[2025-12-12 10:30:21] INFO:   ✓ Prompt 1 completed in 3120ms
-...
-
-✓ Benchmark completed successfully!
-✓ Results saved to: /path/to/output/benchmark_2025-12-12T10-30-00.csv
-```
-
-## 📜 Licença
+## 📜 License
 
 MIT
-
-## 🤝 Contribuindo
-
-Contribuições são bem-vindas! Sinta-se à vontade para abrir issues ou pull requests.
-
----
-
-**Desenvolvido com ❤️ para benchmarking de modelos Ollama**

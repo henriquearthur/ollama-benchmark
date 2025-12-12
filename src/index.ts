@@ -43,15 +43,17 @@ async function main() {
         const results = await runner.runAll(MODELS);
 
         // Generate and save CSV report
-        logger.info('\nGenerating CSV report...');
+        logger.info('\nGenerating reports...');
         const csvPath = await reporter.saveResults(results, benchmarkName);
+        const markdownPath = await reporter.saveMarkdownReport(results, benchmarkName);
 
         // Print summary
         reporter.printSummary(results);
 
         logger.info('');
         logger.info(`✓ Benchmark completed successfully!`);
-        logger.info(`✓ Results saved to: ${csvPath}`);
+        logger.info(`✓ CSV report saved to: ${csvPath}`);
+        logger.info(`✓ Markdown report saved to: ${markdownPath}`);
         logger.info('');
 
     } catch (error: any) {

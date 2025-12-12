@@ -62,7 +62,7 @@ export class OllamaService {
     /**
      * Generate a response from the model for a given prompt
      */
-    async generate(modelName: string, prompt: string): Promise<{ success: boolean; duration: number; response?: string; error?: string }> {
+    async generate(modelName: string, prompt: string): Promise<{ success: boolean; duration: number; response?: string; inputTokens?: number; outputTokens?: number; tokensPerSecond?: number; error?: string }> {
         const startTime = Date.now();
 
         try {
@@ -75,11 +75,24 @@ export class OllamaService {
             const response = await this.client.post<OllamaResponse>('/api/generate', request);
 
             const duration = Date.now() - startTime;
+            const inputTokens = response.data.prompt_eval_count || 0;
+            const outputTokens = response.data.eval_count || 0;
+
+            // Calculate tokens per second (based on generation time, not total time)
+            let tokensPerSecond = 0;
+            if (response.data.eval_duration && outputTokens > 0) {
+                // eval_duration is in nanoseconds, convert to seconds
+                const evalTimeInSeconds = response.data.eval_duration / 1e9;
+                tokensPerSecond = outputTokens / evalTimeInSeconds;
+            }
 
             return {
                 success: true,
                 duration,
-                response: response.data.response
+                response: response.data.response,
+                inputTokens,
+                outputTokens,
+                tokensPerSecond
             };
         } catch (error: any) {
             const duration = Date.now() - startTime;
